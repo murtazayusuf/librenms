@@ -31,7 +31,7 @@ REDIS_PASSWORD=your_redis_password
 # These values tell the web app to use Sentinel as the Redis backend - do not change
 REDIS_BROADCAST_CONNECTION=sentinel_cache
 REDIS_CACHE_CONNECTION=sentinel_cache
-REDIS_LOCK_CACHE_CONNECTION=sentinel_cache
+REDIS_CACHE_LOCK_CONNECTION=sentinel_cache
 SESSION_DRIVER=redis
 SESSION_CONNECTION=sentinel_session
 ```
