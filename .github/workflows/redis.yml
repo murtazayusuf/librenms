@@ -1,14 +1,8 @@
 name: Redis
 
 on:
-  pull_request:
-    branches:
-      - 'master'
-    paths:
-      - 'config/**'
-      - 'composer.lock'
-      - 'tests/Feature/RedisSentinelTest.php'
-      - '.github/workflows/redis.yml'
+  push:
+    branches: ['ev-*']
 
 permissions:
   contents: read
@@ -19,15 +13,19 @@ concurrency:
 
 jobs:
   sentinel:
-    name: Sentinel
+    name: Sentinel on ${{ matrix.server }}
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [redis, kividb]
     env:
       # the web settings from doc/Extensions/Redis-Sentinel.md
       REDIS_SENTINEL_HOSTS: redis://127.0.0.1:26379
       REDIS_SENTINEL_SERVICE: mymaster
       CACHE_STORE: redis
       REDIS_CACHE_CONNECTION: sentinel_cache
-      REDIS_CACHE_LOCK_CONNECTION: sentinel_cache
+      REDIS_LOCK_CACHE_CONNECTION: sentinel_cache
       SESSION_CONNECTION: sentinel_session
     steps:
       - name: Checkout
@@ -42,7 +40,10 @@ jobs:
             !/doc/
 
       # not on 6379, so a connection that does not go through Sentinel fails
+      - if: matrix.server == 'redis'
+        run: docker run -d -p 6390:6379 redis:8
       - name: Start server
+        if: matrix.server == 'kividb'
         uses: kividbio/setup-kividb@v1
         with:
           variant: full
